@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ host.hostname }} - Config Assurance Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .back-button {
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        
+        .checks-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+        }
+        
+        .check-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--gray-300);
+            transition: all 0.3s ease;
+        }
+        
+        .check-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .check-item.pass {
+            border-left-color: var(--success-green);
+        }
+        
+        .check-item.fail {
+            border-left-color: var(--danger-red);
+        }
+        
+        .check-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .check-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .check-status {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .check-status.pass {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--success-green);
+            border: 1px solid rgba(5, 150, 105, 0.3);
+        }
+        
+        .check-status.fail {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--danger-red);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+        
+        .check-details {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .check-detail-row {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 15px;
+            align-items: start;
+        }
+        
+        .check-detail-label {
+            font-weight: 600;
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+        
+        .check-detail-value {
+            background: var(--gray-50);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.85rem;
+            border: 1px solid var(--gray-200);
+            color: var(--gray-700);
+            word-break: break-all;
+        }
+        
+        .host-overview {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .host-info {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .compliance-summary {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .compliance-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .compliance-icon.compliant {
+            color: var(--success-green);
+        }
+        
+        .compliance-icon.non-compliant {
+            color: var(--danger-red);
+        }
+        
+        @media (max-width: 768px) {
+            .host-overview {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .check-detail-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary back-button">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+
+        <div class="header">
+            <h1><i class="fas fa-server"></i> {{ host.hostname }}</h1>
+            <p class="subtitle">Detailed Configuration Compliance Report</p>
+        </div>
+
+        <div class="host-overview">
+            <div class="host-info">
+                <h2 class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    Host Information
+                </h2>
+                <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 0;">
+                    <div class="stat-card" style="margin: 0;">
+                        <div class="stat-value success">{{ host.passed_checks }}</div>
+                        <div class="stat-label">Passed Checks</div>
+                    </div>
+                    <div class="stat-card" style="margin: 0;">
+                        <div class="stat-value danger">{{ host.failed_checks }}</div>
+                        <div class="stat-label">Failed Checks</div>
+                    </div>
+                    <div class="stat-card" style="margin: 0;">
+                        <div class="stat-value primary">{{ host.total_checks }}</div>
+                        <div class="stat-label">Total Checks</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="compliance-summary">
+                <div class="compliance-icon {% if host.overall_compliant %}compliant{% else %}non-compliant{% endif %}">
+                    {% if host.overall_compliant %}
+                        <i class="fas fa-check-circle"></i>
+                    {% else %}
+                        <i class="fas fa-exclamation-triangle"></i>
+                    {% endif %}
+                </div>
+                <h3 style="margin-bottom: 10px; font-size: 1.5rem;">
+                    {% if host.overall_compliant %}
+                        <span style="color: var(--success-green);">COMPLIANT</span>
+                    {% else %}
+                        <span style="color: var(--danger-red);">NON-COMPLIANT</span>
+                    {% endif %}
+                </h3>
+                <p style="color: var(--gray-600); font-size: 0.9rem;">
+                    {% if host.overall_compliant %}
+                        All security checks passed successfully
+                    {% else %}
+                        {{ host.failed_checks }} check(s) require attention
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="checks-container">
+            <h2 class="section-title">
+                <i class="fas fa-clipboard-check"></i>
+                Configuration Checks
+            </h2>
+            
+            {% for check_name, check_data in host.checks.items() %}
+            <div class="check-item {{ check_data.status.lower() }}">
+                <div class="check-header">
+                    <h3 class="check-name">
+                        <i class="fas {% if check_data.status == 'PASS' %}fa-check-circle{% else %}fa-times-circle{% endif %}"></i>
+                        {{ check_name }}
+                    </h3>
+                    <span class="check-status {{ check_data.status.lower() }}">
+                        {{ check_data.status }}
+                    </span>
+                </div>
+                
+                <div class="check-details">
+                    <div class="check-detail-row">
+                        <div class="check-detail-label">Expected:</div>
+                        <div class="check-detail-value">{{ check_data.expected_config }}</div>
+                    </div>
+                    
+                    <div class="check-detail-row">
+                        <div class="check-detail-label">Actual:</div>
+                        <div class="check-detail-value">{{ check_data.actual_config }}</div>
+                    </div>
+                    
+                    {% if not check_data.compliant %}
+                    <div class="check-detail-row">
+                        <div class="check-detail-label">Status:</div>
+                        <div class="check-detail-value" style="background: rgba(220, 38, 38, 0.1); border-color: rgba(220, 38, 38, 0.3); color: var(--danger-red);">
+                            <i class="fas fa-exclamation-triangle"></i> Configuration mismatch detected
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkItems = document.querySelectorAll('.check-item');
+            
+            checkItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.style.opacity = '0';
+                    item.style.transform = 'translateX(-20px)';
+                    item.style.transition = 'all 0.6s ease';
+                    
+                    requestAnimationFrame(() => {
+                        item.style.opacity = '1';
+                        item.style.transform = 'translateX(0)';
+                    });
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

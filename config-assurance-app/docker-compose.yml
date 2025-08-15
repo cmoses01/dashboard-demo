@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  config-assurance-dashboard:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ../config_assurance_results.json:/app/config_assurance_results.json:ro
+    environment:
+      - FLASK_ENV=development
+    restart: unless-stopped
+    container_name: config-assurance-dashboard

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Config Assurance Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> Config Assurance Dashboard</h1>
+            <p class="subtitle">Infrastructure Compliance Monitoring</p>
+            <div class="timestamp">
+                <i class="fas fa-clock"></i> Last Updated: {{ stats.execution_timestamp | replace('T', ' ') | replace('Z', ' UTC') }}
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="compliance-dial">
+                    <svg class="dial-svg" viewBox="0 0 120 120" width="120" height="120">
+                        <circle cx="60" cy="60" r="50" stroke="#e5e7eb" stroke-width="8" fill="none"/>
+                        <circle cx="60" cy="60" r="50" stroke="#059669" stroke-width="8" fill="none"
+                                stroke-linecap="round"
+                                stroke-dasharray="314.16"
+                                stroke-dashoffset="{{ 314.16 - (314.16 * (stats.compliant_hosts|int) / (stats.total_hosts|int)) }}"
+                                transform="rotate(-90 60 60)"/>
+                    </svg>
+                    <div class="dial-content">
+                        <div class="dial-ratio">{{ stats.compliant_hosts }}/{{ stats.total_hosts }}</div>
+                        <div class="dial-percentage">{{ (((stats.compliant_hosts|int) / (stats.total_hosts|int)) * 100) | round(1) }}%</div>
+                    </div>
+                </div>
+                <div class="stat-label">Host Compliance</div>
+                <div class="stat-description">Compliant hosts out of total monitored</div>
+            </div>
+        </div>
+
+        <div class="hosts-section">
+            <h2 class="section-title">
+                <i class="fas fa-server"></i>
+                Host Compliance Details
+                <span class="host-count">({{ hosts|length }} hosts)</span>
+            </h2>
+            
+            <div class="table-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="hostSearch" placeholder="Search hosts..." onkeyup="filterHosts()">
+                </div>
+            </div>
+            
+            <div class="hosts-table-container">
+                <table class="hosts-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)" class="sortable">
+                                <i class="fas fa-server"></i> Hostname
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th onclick="sortTable(1)" class="sortable">
+                                <i class="fas fa-check"></i> Passed
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th onclick="sortTable(2)" class="sortable">
+                                <i class="fas fa-list"></i> Total
+                                <i class="fas fa-sort sort-icon"></i>
+                            </th>
+                            <th>
+                                <i class="fas fa-cogs"></i> Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for host in hosts %}
+                        <tr class="host-row {% if host.overall_compliant %}compliant{% else %}non-compliant{% endif %}" data-hostname="{{ host.hostname }}">
+                            <td class="hostname-cell">
+                                <div class="hostname-wrapper">
+                                    {% if host.overall_compliant %}
+                                        <i class="fas fa-check-circle host-icon success"></i>
+                                    {% else %}
+                                        <i class="fas fa-exclamation-triangle host-icon danger"></i>
+                                    {% endif %}
+                                    <span class="hostname">{{ host.hostname }}</span>
+                                </div>
+                            </td>
+                            <td class="stat-cell success">{{ host.passed_checks }}</td>
+                            <td class="stat-cell neutral">{{ host.total_checks }}</td>
+                            <td class="actions-cell">
+                                <button class="btn-expand" onclick="toggleHostDetails('{{ host.hostname }}')" title="Show/Hide Details">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <a href="{{ url_for('host_detail', hostname=host.hostname) }}" class="btn-detail" title="Full Details Page">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr class="host-details-row" id="details-{{ host.hostname }}" style="display: none;">
+                            <td colspan="4">
+                                <div class="host-details-container">
+                                    <h4><i class="fas fa-clipboard-check"></i> Configuration Checks for {{ host.hostname }}</h4>
+                                    <div class="checks-grid">
+                                        {% for check_name, check_data in host.checks.items() %}
+                                        <div class="check-detail-item {{ check_data.status.lower() }}">
+                                            <div class="check-header">
+                                                <span class="check-name">
+                                                    {% if check_data.status == 'PASS' %}
+                                                        <i class="fas fa-check-circle"></i>
+                                                    {% else %}
+                                                        <i class="fas fa-times-circle"></i>
+                                                    {% endif %}
+                                                    {{ check_name }}
+                                                </span>
+                                                <span class="check-status-mini {{ check_data.status.lower() }}">{{ check_data.status }}</span>
+                                            </div>
+                                            <div class="check-details-mini">
+                                                <div class="check-detail-row">
+                                                    <strong>Expected:</strong> {{ check_data.expected_config }}
+                                                </div>
+                                                <div class="check-detail-row">
+                                                    <strong>Actual:</strong> {{ check_data.actual_config }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sortDirection = {};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const statCards = document.querySelectorAll('.stat-card');
+            
+            statCards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    card.style.transition = 'all 0.6s ease';
+                    
+                    requestAnimationFrame(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    });
+                }, index * 100);
+            });
+        });
+
+        function toggleHostDetails(hostname) {
+            const detailsRow = document.getElementById('details-' + hostname);
+            const expandBtn = document.querySelector(`tr[data-hostname="${hostname}"] .btn-expand`);
+            
+            if (detailsRow.style.display === 'none' || detailsRow.style.display === '') {
+                detailsRow.style.display = 'table-row';
+                expandBtn.classList.add('expanded');
+                
+                // Animate the details appearing
+                setTimeout(() => {
+                    detailsRow.style.opacity = '1';
+                    detailsRow.style.transform = 'translateY(0)';
+                }, 10);
+            } else {
+                detailsRow.style.display = 'none';
+                expandBtn.classList.remove('expanded');
+            }
+        }
+
+        function sortTable(columnIndex) {
+            const table = document.querySelector('.hosts-table tbody');
+            const rows = Array.from(table.querySelectorAll('.host-row'));
+            const isAsc = sortDirection[columnIndex] !== 'asc';
+            
+            sortDirection[columnIndex] = isAsc ? 'asc' : 'desc';
+            
+            // Update sort icons
+            document.querySelectorAll('.sort-icon').forEach(icon => {
+                icon.className = 'fas fa-sort sort-icon';
+            });
+            
+            const currentIcon = document.querySelectorAll('.sort-icon')[columnIndex];
+            currentIcon.className = `fas fa-sort-${isAsc ? 'up' : 'down'} sort-icon`;
+            
+            rows.sort((a, b) => {
+                let aValue, bValue;
+                
+                switch(columnIndex) {
+                    case 0: // Hostname
+                        aValue = a.querySelector('.hostname').textContent.toLowerCase();
+                        bValue = b.querySelector('.hostname').textContent.toLowerCase();
+                        break;
+                    case 1: // Passed
+                    case 2: // Total
+                        aValue = parseInt(a.children[columnIndex].textContent);
+                        bValue = parseInt(b.children[columnIndex].textContent);
+                        break;
+                }
+                
+                if (aValue < bValue) return isAsc ? -1 : 1;
+                if (aValue > bValue) return isAsc ? 1 : -1;
+                return 0;
+            });
+            
+            // Remove all rows and re-add in sorted order
+            rows.forEach(row => {
+                const hostname = row.dataset.hostname;
+                const detailsRow = document.getElementById('details-' + hostname);
+                
+                table.removeChild(row);
+                if (detailsRow && detailsRow.parentNode) {
+                    table.removeChild(detailsRow);
+                }
+            });
+            
+            rows.forEach(row => {
+                const hostname = row.dataset.hostname;
+                const detailsRow = document.getElementById('details-' + hostname);
+                
+                table.appendChild(row);
+                if (detailsRow) {
+                    table.appendChild(detailsRow);
+                }
+            });
+        }
+
+
+        function filterHosts() {
+            const searchTerm = document.getElementById('hostSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('.host-row');
+            
+            rows.forEach(row => {
+                const hostname = row.querySelector('.hostname').textContent.toLowerCase();
+                const show = hostname.includes(searchTerm);
+                const detailsRow = document.getElementById('details-' + row.dataset.hostname);
+                
+                row.style.display = show ? 'table-row' : 'none';
+                if (detailsRow) {
+                    detailsRow.style.display = show && detailsRow.style.display === 'table-row' ? 'table-row' : 'none';
+                }
+            });
+        }
+
+        // Add smooth transitions for table rows
+        document.addEventListener('DOMContentLoaded', function() {
+            const detailsRows = document.querySelectorAll('.host-details-row');
+            detailsRows.forEach(row => {
+                row.style.opacity = '0';
+                row.style.transform = 'translateY(-10px)';
+                row.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            });
+        });
+    </script>
+</body>
+</html>
