@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Config Assurance Dashboard</title>
+    <title>Config Assurance Dashboard asdf</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -117,12 +117,34 @@
                                                 <span class="check-status-mini {{ check_data.status.lower() }}">{{ check_data.status }}</span>
                                             </div>
                                             <div class="check-details-mini">
+                                                {% if check_data.expected_config is defined %}
                                                 <div class="check-detail-row">
                                                     <strong>Expected:</strong> {{ check_data.expected_config }}
                                                 </div>
+                                                {% endif %}
+                                                {% if check_data.actual_config is defined %}
                                                 <div class="check-detail-row">
                                                     <strong>Actual:</strong> {{ check_data.actual_config }}
                                                 </div>
+                                                {% endif %}
+                                                <!-- DEBUG: check_data keys: {{ check_data.keys() | list }} -->
+                                                {% if check_data.g52 is defined %}
+                                                <div class="g52-info">
+                                                    <div class="check-detail-row">
+                                                        <strong>G52 Category:</strong> {{ check_data.g52.category }}
+                                                    </div>
+                                                    <div class="check-detail-row">
+                                                        <strong>Purpose:</strong> {{ check_data.g52.purpose }}
+                                                    </div>
+                                                    {% if check_data.g52.sdlc_refs %}
+                                                    <div class="check-detail-row">
+                                                        <strong>SDLC Refs:</strong> {{ check_data.g52.sdlc_refs | join(', ') }}
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                                {% else %}
+                                                <!-- DEBUG: No g52 key found -->
+                                                {% endif %}
                                             </div>
                                         </div>
                                         {% endfor %}
@@ -136,6 +158,29 @@
             </div>
         </div>
     </div>
+
+    <style>
+        .g52-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(59, 130, 246, 0.05);
+            border-radius: 6px;
+            border-left: 3px solid #3b82f6;
+        }
+        
+        .g52-info .check-detail-row {
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .g52-info .check-detail-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .g52-info strong {
+            color: #1d4ed8;
+        }
+    </style>
 
     <script>
         let sortDirection = {};

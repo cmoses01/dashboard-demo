@@ -7,7 +7,7 @@ app = Flask(__name__)
 
 def load_config_data():
     """Load configuration assurance data from JSON file"""
-    json_path = '../config_assurance_results.json'
+    json_path = 'config_assurance_results.json'
     try:
         with open(json_path, 'r') as f:
             return json.load(f)
@@ -51,6 +51,14 @@ def host_detail(hostname):
         return render_template('error.html', message=f"Host {hostname} not found")
     
     return render_template('host_detail.html', host=host)
+
+@app.route('/debug')
+def debug():
+    """Debug view for testing g52 data"""
+    data = load_config_data()
+    if not data:
+        return render_template('error.html', message="Could not load configuration data")
+    return render_template('debug.html', hosts=data['hosts'])
 
 @app.route('/api/data')
 def api_data():

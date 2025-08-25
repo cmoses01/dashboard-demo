@@ -235,17 +235,46 @@
                 </div>
                 
                 <div class="check-details">
+                    {% if check_data.expected_config is defined %}
                     <div class="check-detail-row">
                         <div class="check-detail-label">Expected:</div>
                         <div class="check-detail-value">{{ check_data.expected_config }}</div>
                     </div>
+                    {% endif %}
                     
+                    {% if check_data.actual_config is defined %}
                     <div class="check-detail-row">
                         <div class="check-detail-label">Actual:</div>
                         <div class="check-detail-value">{{ check_data.actual_config }}</div>
                     </div>
+                    {% endif %}
                     
-                    {% if not check_data.compliant %}
+                    {% if check_data.g52 %}
+                    <div class="check-detail-row">
+                        <div class="check-detail-label">G52 Category:</div>
+                        <div class="check-detail-value" style="background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); color: #1d4ed8;">
+                            <i class="fas fa-tag"></i> {{ check_data.g52.category }}
+                        </div>
+                    </div>
+                    
+                    <div class="check-detail-row">
+                        <div class="check-detail-label">Purpose:</div>
+                        <div class="check-detail-value" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: #065f46;">
+                            <i class="fas fa-info-circle"></i> {{ check_data.g52.purpose }}
+                        </div>
+                    </div>
+                    
+                    {% if check_data.g52.sdlc_refs %}
+                    <div class="check-detail-row">
+                        <div class="check-detail-label">SDLC Refs:</div>
+                        <div class="check-detail-value" style="background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.3); color: #5b21b6;">
+                            <i class="fas fa-code-branch"></i> {{ check_data.g52.sdlc_refs | join(', ') }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                    
+                    {% if check_data.compliant is defined and not check_data.compliant %}
                     <div class="check-detail-row">
                         <div class="check-detail-label">Status:</div>
                         <div class="check-detail-value" style="background: rgba(220, 38, 38, 0.1); border-color: rgba(220, 38, 38, 0.3); color: var(--danger-red);">
