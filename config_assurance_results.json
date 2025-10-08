@@ -1,0 +1,84 @@
+{
+    "execution_timestamp": "2025-08-25T14:38:52Z",
+    "failed_checks": "25",
+    "hosts": [
+      {
+        "checks": {
+          "AD/LDAP/Directory Service Status": {
+            "actual_config": false,
+            "compliant": true,
+            "expected_config": false,
+            "g52": {
+              "category": "Access Hardening",
+              "purpose": "Validates local and federated authentication settings,",
+              "sdlc_refs": [
+                "SDLC.3.02.1",
+                "SDLC.3.06.1"
+              ]
+            },
+            "status": "PASS"
+          },
+          "Account Lockout Failure Threshold": {
+            "actual_config": "Account lockout failure threshold: 5",
+            "compliant": true,
+            "expected_config": "5 or fewer",
+            "g52": {
+              "category": "Access Hardening",
+              "purpose": "Validates local and federated authentication settings,",
+              "sdlc_refs": [
+                "SDLC.3.02.1",
+                "SDLC.3.06.1"
+              ]
+            },
+            "status": "PASS"
+          },
+          "Authentication Mode": {
+            "actual_config": "local",
+            "compliant": true,
+            "expected_config": "local",
+            "g52": {
+              "category": "Access Hardening",
+              "purpose": "Validates local and federated authentication settings,",
+              "sdlc_refs": [
+                "SDLC.3.02.1",
+                "SDLC.3.06.1"
+              ]
+            },
+            "status": "PASS"
+          },
+          "VMkernel VLAN Compliance": {
+            "g52": {
+              "purpose": "Confirms visibility and logical accuracy of host network",
+              "sdlc_refs": [
+                "SDLC.3.03.1",
+                "SDLC.3.02.1"
+              ]
+            },
+            "status": "FAIL"
+          }
+        },
+        "failed_checks": "5",
+        "hostname": "srv-web-01.demotech.local",
+        "overall_compliant": false,
+        "passed_checks": "10",
+        "total_checks": "15"
+      },
+      {
+        "checks": {
+          "VMkernel VLAN Compliance": {
+            "status": "FAIL"
+          }
+        },
+        "failed_checks": "5",
+        "hostname": "srv-db-02.acmecorp.internal",
+        "overall_compliant": false,
+        "passed_checks": "10",
+        "total_checks": "15"
+      }
+    ],
+    "overall_compliance": false,
+    "passed_checks": "50",
+    "total_checks": "75",
+    "total_hosts": "2"
+  }
+  

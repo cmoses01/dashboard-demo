@@ -26,9 +26,10 @@ def dashboard():
         return render_template('error.html', message="Could not load configuration data")
     
     compliant_hosts = sum(1 for host in data['hosts'] if host['overall_compliant'])
+    total_hosts = len(data['hosts'])
     
     stats = {
-        'total_hosts': data['total_hosts'],
+        'total_hosts': total_hosts,
         'compliant_hosts': compliant_hosts,
         'total_checks': data['total_checks'],
         'passed_checks': data['passed_checks'],
